@@ -1,0 +1,23 @@
+-- INSERT INTO orders (price, order_status) VALUES
+--                                              (1200.50, 'PLACED'),
+--                                              (850.00, 'SHIPPED'),
+--                                              (430.75, 'PLACED'),
+--                                              (999.99, 'DELIVERED'),
+--                                              (1500.00, 'PLACED'),
+--                                              (2500.25, 'SHIPPED'),
+--                                              (780.40, 'PLACED'),
+--                                              (640.90, 'CANCELLED'),
+--                                              (3000.00, 'DELIVERED'),
+--                                              (2100.60, 'PLACED');
+--
+-- INSERT INTO order_item (product_id, quantity, order_id) VALUES
+--                                                             (101, 2, 1),
+--                                                             (102, 1, 2),
+--                                                             (103, 3, 3),
+--                                                             (104, 1, 4),
+--                                                             (105, 4, 5),
+--                                                             (106, 2, 6),
+--                                                             (107, 1, 7),
+--                                                             (108, 5, 8),
+--                                                             (109, 2, 9),
+--                                                             (110, 3, 10);

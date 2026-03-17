@@ -1,0 +1,38 @@
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  retry:
+    instances:
+      inventoryRetry:
+        maxRetryAttempts: 3
+        waitDuration: 5s
+
+
+  ratelimiter:
+    instances:
+      inventoryRateLimiter:
+        limitForPeriod: 10   #Max 10 calls in a refresh period
+        limitRefreshPeriod: 1s     #Refresh the limit every second
+        timeoutDuration: 1s    #Time to wait for permission before a request fails
+
+  circuitbreaker:
+    instances:
+      inventoryCircuitBreaker:
+        registerHealthIndicator: true   # Expose circuit breaker health via the actuator
+        slidingWindowSize: 10           # size of the sliding window for call recording (System last 10 calls (requests) ka data store karega, Ye window continuously slide karti rehti hai)
+        slidingWindowType: COUNT_BASED  # Use count-based sliding window
+        minimumNumberOfCalls: 10        # Minimum number of calls before calculating failure rate
+        failureRateThreshold: 50        # If 50% (5 out of 10) calls fail, the circuit goes OPEN state
+        waitDurationInOpenState: 20s    # Time the circuit stays OPEN before moving to HALF_OPEN
+        permittedNumberOfCallsInHalfOpenState: 3 # Number of test calls in HALF_OPEN state
+        eventConsumerBufferSize: 10 # Buffer size for event logs

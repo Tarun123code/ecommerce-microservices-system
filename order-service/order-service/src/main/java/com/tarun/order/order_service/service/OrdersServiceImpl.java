@@ -6,9 +6,13 @@ import com.tarun.order.order_service.entity.OrderItem;
 import com.tarun.order.order_service.entity.OrderStatus;
 import com.tarun.order.order_service.entity.Orders;
 import com.tarun.order.order_service.repository.OrdersRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,7 +41,11 @@ public class OrdersServiceImpl implements OrdersService{
     }
 
     @Override
+//    @Retry(name = "inventoryRetry", fallbackMethod = "createOrderFallback")
+    @RateLimiter(name="inventoryRateLimiter", fallbackMethod = "createOrderFallback")
+    @CircuitBreaker(name="inventoryCircuitBreaker", fallbackMethod = "createOrderFallback")
     public OrderRequestDto createOrder(OrderRequestDto orderRequestDto) {
+        log.info("Calling the createOrder method");
         Double totalPrice = inventoryOpenFeignClient.reduceStock(orderRequestDto);
         log.info("total price in order service: {}", totalPrice);
 
@@ -52,6 +60,11 @@ public class OrdersServiceImpl implements OrdersService{
         Orders savedOrder = ordersRepository.save(orders);
 
         return  modelMapper.map(savedOrder, OrderRequestDto.class);
+    }
+
+    public ResponseEntity<Object> createOrderFallback(OrderRequestDto orderRequestDto, Throwable throwable) {
+        log.error("fallback occurred due to : {}", throwable.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
 
 

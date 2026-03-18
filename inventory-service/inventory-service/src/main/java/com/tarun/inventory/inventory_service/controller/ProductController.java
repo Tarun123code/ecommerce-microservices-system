@@ -49,9 +49,14 @@ public class ProductController {
         return  ResponseEntity.ok(inventory);
     }
 
-    @PutMapping("reduce-stock")
+    @PutMapping("/reduce-stock")
     public ResponseEntity<Double> reduceStocks(@RequestBody OrderRequestDto orderRequestDto) {
         Double totalPrice = productService.reduceStock(orderRequestDto);
         return ResponseEntity.ok(totalPrice);
+    }
+
+    @PutMapping("/re-stocking")
+    public ResponseEntity<String> restocking(@RequestBody OrderRequestDto orderRequestDto) {
+        return productService.restocking(orderRequestDto);
     }
 }

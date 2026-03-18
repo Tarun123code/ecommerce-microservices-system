@@ -8,14 +8,17 @@ import com.tarun.order.order_service.entity.Orders;
 import com.tarun.order.order_service.repository.OrdersRepository;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -65,6 +68,22 @@ public class OrdersServiceImpl implements OrdersService{
     public ResponseEntity<Object> createOrderFallback(OrderRequestDto orderRequestDto, Throwable throwable) {
         log.error("fallback occurred due to : {}", throwable.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    }
+
+    @Override
+    @Transactional
+    public OrderRequestDto cancelOrder(OrderRequestDto orderRequestDto) {
+        log.info("Calling the cancelOrder method");
+        ResponseEntity<String> response = inventoryOpenFeignClient.restocking(orderRequestDto);
+        log.info("Response from inventoryOpenFeignClient : {}", response.toString());
+
+        Orders orders = ordersRepository.findById(orderRequestDto.getId()).orElseThrow(() -> new RuntimeException("Order is not found with id" + orderRequestDto.getId()));
+
+        orders.setOrderStatus(OrderStatus.CANCELLED);
+
+        Orders savedOrder = ordersRepository.save(orders);
+
+        return  modelMapper.map(savedOrder, OrderRequestDto.class);
     }
 
 

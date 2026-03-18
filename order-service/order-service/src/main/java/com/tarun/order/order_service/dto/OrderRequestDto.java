@@ -10,4 +10,5 @@ public class OrderRequestDto {
     private Long id;
     private List<OrderRequestItemDto> items;
     private BigDecimal price;
+    private Enum orderStatus;
 }

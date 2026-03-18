@@ -4,11 +4,13 @@ import com.tarun.order.order_service.client.InventoryOpenFeignClient;
 import com.tarun.order.order_service.dto.OrderRequestDto;
 import com.tarun.order.order_service.service.OrdersService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/core")
@@ -35,5 +37,13 @@ public class OrdersController {
     @GetMapping("/{id}")
     public OrderRequestDto getOrderById(Long id) {
         return  ordersService.getOrderById(id);
+    }
+
+    @DeleteMapping("/cancelOrder")
+    public ResponseEntity<OrderRequestDto> cancelOrder(@RequestBody OrderRequestDto orderRequestDto) {
+        log.info("cancel order got hit");
+        log.info(orderRequestDto.toString());
+        OrderRequestDto orderRequestDto1 = ordersService.cancelOrder(orderRequestDto);
+        return ResponseEntity.ok(orderRequestDto1);
     }
 }

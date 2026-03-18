@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -61,5 +62,27 @@ public class ProductServiceImpl implements ProductService{
         }
 
         return totalPrice;
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<String> restocking(OrderRequestDto orderRequestDto) {
+        log.info("Restocking the stocks");
+
+        for(OrderRequestItemDto orderRequestItemDto: orderRequestDto.getItems()) {
+            Long productId = orderRequestItemDto.getProductId();
+            Integer quantity = orderRequestItemDto.getQuantity();
+
+            Product product = productRepository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found with id: "+ productId));
+
+            log.info("Current stock is : {}", product.getStock());
+            log.info("cancelled order quantity : {}", quantity);
+
+            product.setStock(product.getStock() + quantity);
+
+            log.info("Updated stock is : {}", product.getStock());
+            productRepository.save(product);
+        }
+        return ResponseEntity.ok("Product has been cancelled successfully!");
     }
 }
